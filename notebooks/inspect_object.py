@@ -1,15 +1,12 @@
-import json
-import struct
 from pathlib import Path
 
 import torch
 
-from src.data.sample import make_sample
+from src.data.sample import MAX_PARTS, count_parts, make_sample
 from src.data.shape import take_points
 from src.data.stream import UnusableObject
 
 DOT_COUNTS = [512, 1024, 2048, 4096, 8192, 16384]
-MAX_PARTS = 2000  # Blender opens 2,000 parts in 5 seconds, but 4,000 takes 35
 
 
 def inspect_object(path):
@@ -31,12 +28,3 @@ def inspect_object(path):
         "thinnest_side": (dots.max(dim=0).values - dots.min(dim=0).values).min().item(),
         "gaps": gaps,
     }
-
-
-def count_parts(path):
-    """Count the parts in a 3D file without opening it in Blender, which can take minutes."""
-    with open(path, "rb") as file:
-        file.seek(12)
-        length = struct.unpack("<I", file.read(4))[0]
-        file.seek(20)
-        return len(json.loads(file.read(length)).get("nodes", []))

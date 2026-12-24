@@ -10,7 +10,7 @@ from torch.utils.data import get_worker_info
 
 
 def take_pictures(folder, views=4, size=256):
-    """Take pictures of the object from random angles."""
+    """Take pictures of the object from random angles, mostly from the side or above."""
     import bpy
     from mathutils import Matrix, Vector
 
@@ -42,8 +42,10 @@ def take_pictures(folder, views=4, size=256):
 
     picture = str(Path(folder) / "picture.png")
     images, cameras = [], []
-    for _ in range(views):
+    for view in range(views):
         direction = Vector([random.gauss() for _ in range(3)]).normalized()
+        if view > 0:  # from below, many objects only show their base
+            direction.z = abs(direction.z)
         rotation = direction.to_track_quat("Z", "Y")
         camera.matrix_world = Matrix.LocRotScale(direction * distance, rotation, None)
         bpy.ops.render.render()

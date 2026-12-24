@@ -6,8 +6,11 @@ import torch
 from src.data.stream import UnusableObject
 
 
-def take_points(count=2048):
-    """Pick random points on the object's surface."""
+def take_points(count=8192):
+    """Pick random points on the object's surface.
+
+    With 8,192, the typical gap between points is one pixel of our pictures.
+    """
     import bpy
 
     posed = bpy.context.evaluated_depsgraph_get()

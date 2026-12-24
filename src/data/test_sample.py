@@ -1,8 +1,11 @@
+import json
+import struct
+
 import bpy
 import pytest
 import torch
 
-from src.data.sample import make_sample
+from src.data.sample import MAX_PARTS, make_sample
 from src.data.stream import UnusableObject
 
 
@@ -28,9 +31,14 @@ def test_pictures(sample):
         assert alpha[[0, -1]].max() == alpha[:, [0, -1]].max() == 0  # the object is not cut off
 
 
+def test_most_pictures_are_from_the_side_or_above(sample):
+    heights = sample["cameras"][:, 2, 3]
+    assert (heights[1:] >= 0).all()
+
+
 def test_points_cover_the_surface_evenly(sample):
     points = sample["points"]
-    assert points.shape == (2048, 3)
+    assert points.shape == (8192, 3)
     sides = (points.abs() - torch.tensor([0.5, 0.125, 0.125])).abs() < 1e-4
     assert sides.any(dim=1).all()
     ends = sides[:, 0].float().mean()
@@ -38,13 +46,21 @@ def test_points_cover_the_surface_evenly(sample):
 
 
 def test_points_line_up_with_the_pictures(sample):
-    points = torch.cat([sample["points"], torch.ones(2048, 1)], dim=1)
+    points = torch.cat([sample["points"], torch.ones(8192, 1)], dim=1)
     for image, camera in zip(sample["images"], sample["cameras"], strict=True):
         x, y, z, _ = (points @ camera.inverse().T).unbind(1)
         zoom = 128 / torch.tan(torch.deg2rad(torch.tensor(20.0)))
         column = (128 + zoom * x / -z).long()
         row = (128 - zoom * y / -z).long()
         assert (image[3, row, column] > 0).float().mean() > 0.98
+
+
+def test_too_many_parts(tmp_path):
+    parts = json.dumps({"nodes": [{}] * (MAX_PARTS + 1)}).encode()
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(parts), len(parts), b"JSON")
+    (tmp_path / "huge.glb").write_bytes(header + parts)
+    with pytest.raises(UnusableObject, match="too many parts"):
+        make_sample(tmp_path / "huge.glb")
 
 
 def test_broken_file(tmp_path):

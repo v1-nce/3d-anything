@@ -1,4 +1,6 @@
+import json
 import math
+import struct
 from pathlib import Path
 
 import numpy as np
@@ -7,11 +9,27 @@ from src.data.render import take_pictures
 from src.data.shape import take_points
 from src.data.stream import UnusableObject
 
+MAX_PARTS = 2000  # Blender opens 2,000 parts in 5 seconds, but 4,000 takes 35
+
 
 def make_sample(path):
     """Turn a 3D file into pictures of the object and points on its surface."""
+    if count_parts(path) > MAX_PARTS:
+        raise UnusableObject(f"too many parts in {path}")
     load_object(path)
     return {**take_pictures(Path(path).parent), "points": take_points()}
+
+
+def count_parts(path):
+    """Count the parts in a 3D file without opening it in Blender, which can take minutes."""
+    try:
+        with open(path, "rb") as file:
+            file.seek(12)
+            length = struct.unpack("<I", file.read(4))[0]
+            file.seek(20)
+            return len(json.loads(file.read(length)).get("nodes", []))
+    except (struct.error, ValueError) as error:
+        raise UnusableObject(f"cannot read {path}") from error
 
 
 def load_object(path):

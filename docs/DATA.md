@@ -118,7 +118,7 @@ Corners are listed separately because neighbouring triangles share them. The ele
 
 ## 4. `.png`: the pictures
 
-Before taking pictures, we move the object to the centre and make its longest side 1. Blender, a 3D program, then takes 4 pictures from random angles.
+Before taking pictures, we move the object to the centre and make its longest side 1. Blender, a 3D program, then takes 4 pictures from random angles, mostly from the side or above. Objects with more than 2,000 parts are skipped, because Blender takes too long to open them.
 
 ```
 picture:  256 rows × 256 columns of pixels
@@ -140,7 +140,7 @@ A **tensor** is a block of numbers. Its **shape** is its size in each direction.
 {
   images:   uint8     [4, 4, 256, 256]     [picture, channel, row, column]
   cameras:  float32   [4, 4, 4]            [picture, row, column]
-  points:   float32   [2048, 3]            [dot, xyz]
+  points:   float32   [8192, 3]            [dot, xyz]
 }
 ```
 
@@ -159,7 +159,7 @@ A **tensor** is a block of numbers. Its **shape** is its size in each direction.
 
 The last column is where the camera stood. The first three say which way it was turned: its right, its up, and the direction behind it.
 
-**`points`** holds 2,048 random dots on the object's surface:
+**`points`** holds 8,192 random dots on the object's surface:
 
 ```
 [[-0.0793, -0.2826, 0.2076],
