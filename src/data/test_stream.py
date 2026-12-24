@@ -28,7 +28,7 @@ def test_every_good_object_arrives_once(workers):
     first = [batch.item() for batch in loader]
     second = [batch.item() for batch in loader]
     assert sorted(first) == sorted(second) == [n for n in range(20) if n != 13]
-    assert first != second  # new order each time
+    assert first != second
 
 
 def test_files_are_deleted():

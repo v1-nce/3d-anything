@@ -46,7 +46,7 @@ def download(path, folder):
 
 
 class ObjectStream(IterableDataset):
-    """Download one object, turn it into tensors with prepare(), delete it, repeat."""
+    """Download objects one at a time, prepare each for training, then delete its file."""
 
     def __init__(self, paths, prepare, download=download):
         self.paths = paths

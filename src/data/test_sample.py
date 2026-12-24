@@ -8,7 +8,6 @@ from src.data.stream import UnusableObject
 
 @pytest.fixture(scope="module")
 def sample(tmp_path_factory):
-    # A big red box, 160 x 40 x 40, far from the centre
     path = tmp_path_factory.mktemp("box") / "box.glb"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.mesh.primitive_cube_add(location=(500, -300, 90), scale=(80, 20, 20))
@@ -24,18 +23,18 @@ def test_pictures(sample):
     assert sample["cameras"].shape == (4, 4, 4)
     for red, green, _, alpha in sample["images"].float():
         box = alpha == 255
-        assert red[box].min() > 100  # no dark sides
-        assert red[box].mean() > 2 * green[box].mean()  # still red
-        assert alpha[[0, -1]].max() == alpha[:, [0, -1]].max() == 0  # not cut off
+        assert red[box].min() > 100
+        assert red[box].mean() > 2 * green[box].mean()
+        assert alpha[[0, -1]].max() == alpha[:, [0, -1]].max() == 0  # the object is not cut off
 
 
 def test_points_cover_the_surface_evenly(sample):
     points = sample["points"]
     assert points.shape == (2048, 3)
     sides = (points.abs() - torch.tensor([0.5, 0.125, 0.125])).abs() < 1e-4
-    assert sides.any(dim=1).all()  # every point is on a side of the box
+    assert sides.any(dim=1).all()
     ends = sides[:, 0].float().mean()
-    assert 0.07 < ends < 0.16  # the two small ends are 1/9 of the surface
+    assert 0.07 < ends < 0.16  # the two ends are 1/9 of the surface
 
 
 def test_points_line_up_with_the_pictures(sample):

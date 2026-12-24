@@ -10,7 +10,7 @@ from torch.utils.data import get_worker_info
 
 
 def take_pictures(folder, views=4, size=256):
-    """Photograph the loaded object from random directions."""
+    """Take pictures of the object from random angles."""
     import bpy
     from mathutils import Matrix, Vector
 

@@ -9,13 +9,13 @@ from src.data.stream import UnusableObject
 
 
 def make_sample(path):
-    """Turn a 3D file into pictures (the question) and surface points (the answer)."""
+    """Turn a 3D file into pictures of the object and points on its surface."""
     load_object(path)
     return {**take_pictures(Path(path).parent), "points": take_points()}
 
 
 def load_object(path):
-    """Open a 3D file, centre it and make its longest side 1."""
+    """Open a 3D file, move it to the centre and resize it so its longest side is 1."""
     import bpy
     from mathutils import Vector
 

@@ -7,7 +7,7 @@ from src.data.stream import UnusableObject
 
 
 def take_points(count=2048):
-    """Pick random points on the surface of the loaded object."""
+    """Pick random points on the object's surface."""
     import bpy
 
     posed = bpy.context.evaluated_depsgraph_get()
