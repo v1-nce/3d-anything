@@ -170,3 +170,17 @@ The last column is where the camera stood. The first three say which way it was 
 Every value is between -0.5 and 0.5, because the object is centred and its longest side is 1.
 
 The pictures are the question and the dots are the answer: the model sees a picture and must work out the shape. After this step the `.glb` and `.png` files are deleted.
+
+---
+
+## 6. Three groups
+
+Every object goes into one group, and no object is in two:
+
+```
+test:         1,000 objects      used once, at the end, for the final score
+validation:   1,000 objects      used to check progress while we improve the model
+training:     166,307 objects    what the model may learn from
+```
+
+The objects are shuffled the same way every time, so the groups never change.
