@@ -38,7 +38,7 @@ def load_object(path):
     from mathutils import Vector
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.app.debug_value = 1
+    bpy.app.debug_value = 1  # hide Blender's progress messages
     scene = bpy.context.scene
 
     try:

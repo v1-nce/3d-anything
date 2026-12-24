@@ -25,12 +25,25 @@ class UnusableObject(Exception):
     pass
 
 
-def list_objects():
-    good = pd.read_csv(hf_hub_download(filename="ObjaverseXL_sketchfab.csv", **TRELLIS))
+def read_list():
+    """Read the table of objects worth using, with the path to each one's file."""
+    objects = pd.read_csv(hf_hub_download(filename="ObjaverseXL_sketchfab.csv", **TRELLIS))
     with gzip.open(hf_hub_download(filename="object-paths.json.gz", **OBJAVERSE)) as file:
         path_of = json.load(file)
-    ids = good["file_identifier"].str.split("/").str[-1]
-    return [path_of[id] for id in ids if id in path_of]
+    objects["path"] = objects["file_identifier"].str.split("/").str[-1].map(path_of)
+    return objects.dropna(subset="path")
+
+
+def list_objects():
+    return read_list()["path"].tolist()
+
+
+def list_places():
+    """List the objects described as a building or a place, which are harder to get right."""
+    objects = read_list().dropna(subset="captions")
+    longest_caption = objects["captions"].map(json.loads).str[0].astype(str)
+    words = r"\b(?:house|building|room|bedroom|island|village|city|scene)s?\b"
+    return set(objects.loc[longest_caption.str.contains(words, case=False), "path"])
 
 
 def download(path, folder):
