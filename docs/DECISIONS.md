@@ -16,3 +16,18 @@ This is a log of the decisions and steps I have taken to build 3D Anything.
 - **Training:** use the school cluster's GPUs, never the laptop.
 - **First model:** a small baseline, trained on 2,966 objects. It uses the picture, but it stopped improving early, so the next model needs more data and a better design.
 - **Direction:** build and train our own model instead of fine-tuning TRELLIS.2, because the main goal is to learn machine learning.
+- **Ready-made data:** use Cap3D's pictures and coloured dots instead of making our own. This replaces the streaming, dots, cameras and huge objects decisions above.
+- **What the model answers:** solid cells in a grid, with a colour for each. Dots alone cannot be saved as a surface.
+- **Second model:** version 1 squeezed the whole picture into a short summary and gave blobs. In version 2 each cell looks up its own spot in the picture. The error on validation objects fell from 4.9% to 3.9%.
+- **Thin walls:** a cell counts as solid when it is 30% full, not 50%. The higher limit left holes in thin objects.
+- **Outline:** fit the shape to the photo's outline after the model answers, which brings back thin parts.
+
+## 2026-12-25
+
+- **Clean-up:** remove the first small model, and the code that made our own pictures and dots with Blender. Cap3D and the second model replaced them. Commit `3de1618` still has both.
+- **Folders:** group the code by step: `data`, `model`, `training`, then `mesh.py` and `make.py`.
+- **Model versions:** each trained model gets its own folder, starting with `models/v1`. A new run cannot replace an old one.
+
+## 2026-12-29
+
+- **Code style:** names explain the code instead of comments, with one step per line and a blank line between steps. Ruff now also fails functions that are too complex.

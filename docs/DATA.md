@@ -1,13 +1,14 @@
 # Data
 
-The schema of every data type we use, in the order the code uses them. All example values come from one real object: a baby elephant.
+Schema of every data type used in this project:
 
 ```
 .csv        which objects to use
 .json.gz    where each object's file is
-.glb        the 3D object
-.png        pictures of the object
+.zip        Cap3D: ready-made pictures and coloured dots of each object
+.pt         our prepared objects
 tensors     what the model learns from
+.glb        the 3D file we make
 ```
 
 ---
@@ -23,7 +24,7 @@ aesthetic_score:  decimal   5.75                   how good the object looks
 captions:         text      '["A chubby baby elephant with...", ..., "Baby elephant."]'
 ```
 
-- The last part of `file_identifier` (`bc8a...4bac`) is the object's **id**. We need it in step 2.
+- The last part of `file_identifier` (`bc8a...4bac`) is the object's **id**. We need it in steps 2 and 3.
 - `captions` is a list of descriptions, from long to short. Some objects have none.
 
 ---
@@ -42,9 +43,70 @@ From the Objaverse dataset, which stores the objects. It is one big lookup from 
 
 ---
 
-## 3. `.glb`: the 3D object
+## 3. `.zip`: pictures and dots from Cap3D
 
-A common file format for 3D objects. The file is three pieces, one after another:
+[Cap3D](https://huggingface.co/datasets/tiange/Cap3D) is a public dataset (licence: ODC-By) that already has pictures and coloured dots of these objects, so we do not make them ourselves. It has both for 167,050 of our 168,307 objects. We read only the objects we need, straight from the internet.
+
+One object has:
+
+```
+20 pictures   512 × 512 pixels    red, green, blue, alpha
+20 depths     512 × 512 pixels    how far away each pixel is
+20 cameras                        where each picture was taken from
+dots          [16384, 6]          x, y, z, red, green, blue
+```
+
+**Alpha** says how solid a pixel is: 255 is the object and 0 is see-through.
+
+---
+
+## 4. `.pt`: one prepared object
+
+`src/data/prepare.py` turns each object into this, and saves 500 objects per file:
+
+```
+{
+  uid:       text                         the object's id
+  pictures:  12 small images              256 × 256, cut out around the object
+  turns:     float32   [12, 3, 3]         how to turn the object to face each picture
+  solid:     compressed                   128 × 128 × 128 cells, each solid or empty
+  dots:      float16   [16384, 3]         dots on the surface
+  colours:   uint8     [16384, 3]         each dot's red, green and blue
+}
+```
+
+**How do we know which cells are solid?** We start with a full block and carve it. If any of the 20 pictures sees past a cell, that cell is empty. What is left is the object.
+
+**Why shade the pictures?** Cap3D's pictures are flat, with no light or shadow, but real photos have both. So we add light from a random direction to every second picture.
+
+---
+
+## 5. Tensors: what the model learns from
+
+A **tensor** is a block of numbers. Its **shape** is its size in each direction. A batch is `B` pictures at once:
+
+```
+{
+  images:     uint8     [B, 4, 256, 256]      the question: red, green, blue, alpha
+  placement:  float32   [B, 3]                where the object was in the full picture, and how big
+  solid:      float32   [B, 64, 64, 64]       answer: 1 for a solid cell, 0 for an empty one
+  colour:     float32   [B, 3, 64, 64, 64]    answer: each cell's colour, from 0 to 1
+  coloured:   yes/no    [B, 64, 64, 64]       which cells have a known colour
+  dots:       float32   [B, 16384, 3]         the correct surface, used for the score
+}
+```
+
+`uint8` is a whole number from 0 to 255. `float32` is a decimal.
+
+The answers are always turned to face the picture: x is right, y is up and z points towards the viewer. The model sees a picture and must work out which cells are solid, and what colour they are.
+
+---
+
+## 6. `.glb`: what we make
+
+A common file format for 3D objects, and the one our program saves. The example is the original baby elephant from Objaverse. Our own files store a colour for each corner, called `COLOR_0`, instead of wrapping images around the shape.
+
+The file is three pieces, one after another:
 
 ```
 header      12 bytes          "glTF", version (2), size of the whole file (6,846,868 bytes)
@@ -116,64 +178,7 @@ Corners are listed separately because neighbouring triangles share them. The ele
 
 ---
 
-## 4. `.png`: the pictures
-
-Before taking pictures, we move the object to the centre and make its longest side 1. Blender, a 3D program, then takes 4 pictures from random angles, mostly from the side or above. Objects with more than 2,000 parts are skipped, because Blender takes too long to open them.
-
-```
-picture:  256 rows × 256 columns of pixels
-pixel:    [red, green, blue, alpha]     whole numbers from 0 to 255
-
-[38, 32, 28, 255]     a dark brown pixel on the elephant
-[0, 0, 0, 0]          empty background
-```
-
-**Alpha** says how solid a pixel is: 255 is the object and 0 is see-through.
-
----
-
-## 5. Tensors: what the model learns from
-
-A **tensor** is a block of numbers. Its **shape** is its size in each direction. Each object becomes three of them:
-
-```
-{
-  images:   uint8     [4, 4, 256, 256]     [picture, channel, row, column]
-  cameras:  float32   [4, 4, 4]            [picture, row, column]
-  points:   float32   [8192, 3]            [dot, xyz]
-}
-```
-
-`uint8` is a whole number from 0 to 255. `float32` is a decimal.
-
-**`images`** holds the 4 pictures. The 4 channels are red, green, blue and alpha. A `.png` keeps each pixel's four values together, but PyTorch expects all the reds first, then all the greens, and so on.
-
-**`cameras`** says where each picture was taken from, as a 4 × 4 grid:
-
-```
-[ right_x   up_x   back_x   position_x ]
-[ right_y   up_y   back_y   position_y ]
-[ right_z   up_z   back_z   position_z ]
-[ 0         0      0        1          ]
-```
-
-The last column is where the camera stood. The first three say which way it was turned: its right, its up, and the direction behind it.
-
-**`points`** holds 8,192 random dots on the object's surface:
-
-```
-[[-0.0793, -0.2826, 0.2076],
- [-0.1714,  0.2166, -0.1790],
- ...]
-```
-
-Every value is between -0.5 and 0.5, because the object is centred and its longest side is 1.
-
-The pictures are the question and the dots are the answer: the model sees a picture and must work out the shape. After this step the `.glb` and `.png` files are deleted.
-
----
-
-## 6. Three groups
+## 7. Three groups
 
 Every object goes into one group, and no object is in two:
 
@@ -182,5 +187,7 @@ test:         1,000 objects      used once, at the end, for the final score
 validation:   1,000 objects      used to check progress while we improve the model
 training:     166,307 objects    what the model may learn from
 ```
+
+Cap3D has 993 of the test objects and 991 of the validation objects. Our model learned from 40,000 of the training objects.
 
 The objects are shuffled the same way every time, so the groups never change.
