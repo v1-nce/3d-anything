@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Zoomed in: how a cell looks up the picture, the conv block, and one transformer layer">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#fff"/>
+  <text x="40" y="58" font-size="30" fill="#1769c4" text-anchor="start" font-weight="bold">Inside the parts</text>
+  <rect x="30" y="90" width="480" height="520" rx="18" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="60" cy="120" r="12" fill="#111"/>
+  <text x="60" y="125" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+  <text x="82" y="126" font-size="18" fill="#111" text-anchor="start" font-weight="bold">Look up</text>
+  <rect x="540" y="90" width="230" height="520" rx="18" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="570" cy="120" r="12" fill="#111"/>
+  <text x="570" y="125" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">B</text>
+  <text x="592" y="126" font-size="18" fill="#111" text-anchor="start" font-weight="bold">Conv block</text>
+  <rect x="800" y="90" width="370" height="520" rx="18" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="830" cy="120" r="12" fill="#111"/>
+  <text x="830" y="125" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">C</text>
+  <text x="852" y="126" font-size="18" fill="#111" text-anchor="start" font-weight="bold">Transformer layer</text>
+  <text x="130" y="165" font-size="14" fill="#111" text-anchor="middle" font-weight="bold">Picture</text>
+  <text x="385" y="165" font-size="14" fill="#111" text-anchor="middle" font-weight="bold">Grid of cells</text>
+  <path d="M70 180 V300 M70 180 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M94 180 V300 M70 204 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M118 180 V300 M70 228 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M142 180 V300 M70 252 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M166 180 V300 M70 276 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M190 180 V300 M70 300 H190" fill="none" stroke="#111" stroke-width="2"/>
+  <rect x="142" y="228" width="24" height="24" fill="#f0a500" stroke="#111" stroke-width="2"/>
+  <path d="M325 180 V300 M325 180 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M349 180 V300 M325 204 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M373 180 V300 M325 228 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M397 180 V300 M325 252 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M421 180 V300 M325 276 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M445 180 V300 M325 300 H445" fill="none" stroke="#111" stroke-width="2"/>
+  <rect x="349" y="228" width="24" height="24" fill="#f0a500" stroke="#111" stroke-width="2"/>
+  <rect x="397" y="228" width="24" height="24" fill="#f0a500" stroke="#111" stroke-width="2"/>
+  <path d="M445 240 H168" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="270" y="601" font-size="14" fill="#444" text-anchor="middle">Cells in one line of sight see the same spot.</text>
+  <path d="M154 308 V376 H110 V398" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M154 376 H270 V398" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M430 308 V398" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="50" y="400" width="120" height="60" rx="10" fill="#ffe3a8" stroke="#111" stroke-width="2"/>
+  <text x="110.0" y="426" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Colour</text>
+  <text x="110.0" y="444" font-size="13" fill="#111" text-anchor="middle">4: RGBA</text>
+  <rect x="205" y="400" width="130" height="60" rx="10" fill="#ffe3a8" stroke="#111" stroke-width="2"/>
+  <text x="270.0" y="426" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Description</text>
+  <text x="270.0" y="444" font-size="13" fill="#111" text-anchor="middle">16: from DINOv3</text>
+  <rect x="370" y="400" width="120" height="60" rx="10" fill="#ffe3a8" stroke="#111" stroke-width="2"/>
+  <text x="430.0" y="426" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Own place</text>
+  <text x="430.0" y="444" font-size="13" fill="#111" text-anchor="middle">3: x, y, z</text>
+  <path d="M110 460 V492 H252 V518" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M270 460 V518" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M430 460 V492 H288 V518" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="170" y="520" width="200" height="60" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="270.0" y="546" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Join</text>
+  <text x="270.0" y="564" font-size="13" fill="#111" text-anchor="middle">23 numbers for each cell</text>
+  <text x="655" y="580" font-size="14" fill="#111" text-anchor="middle">cells in</text>
+  <path d="M655 562 V502" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="570" y="446" width="170" height="54" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="655.0" y="469" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">3D conv</text>
+  <text x="655.0" y="487" font-size="13" fill="#111" text-anchor="middle">3 × 3 × 3</text>
+  <path d="M655 446 V382" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="570" y="326" width="170" height="54" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="655.0" y="349" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">GroupNorm</text>
+  <text x="655.0" y="367" font-size="13" fill="#111" text-anchor="middle">8 groups</text>
+  <path d="M655 326 V262" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="570" y="206" width="170" height="54" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="655.0" y="238" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">GELU</text>
+  <path d="M655 206 V168" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="655" y="158" font-size="14" fill="#111" text-anchor="middle">cells out</text>
+  <rect x="850" y="190" width="270" height="360" rx="18" fill="#cfe3fa" stroke="#111" stroke-width="2"/>
+  <text x="960" y="598" font-size="14" fill="#111" text-anchor="middle">768 tokens in</text>
+  <path d="M960 582 V524" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="870" y="486" width="180" height="36" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="960.0" y="509" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">LayerNorm</text>
+  <path d="M960 486 V472" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="870" y="424" width="180" height="46" rx="10" fill="#1769c4" stroke="#111" stroke-width="2"/>
+  <text x="960.0" y="443" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">Self-attention</text>
+  <text x="960.0" y="461" font-size="13" fill="#fff" text-anchor="middle">12 heads × 64</text>
+  <path d="M960 424 V412" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="960" cy="396" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M953 396 H967 M960 389 V403" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M960 536 H1085 V396 H976" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M960 382 V356" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="870" y="318" width="180" height="36" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="960.0" y="341" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">LayerNorm</text>
+  <path d="M960 318 V304" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="870" y="256" width="180" height="46" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="960.0" y="275" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Feed-forward</text>
+  <text x="960.0" y="293" font-size="13" fill="#111" text-anchor="middle">768 → 3,072 → 768</text>
+  <path d="M960 256 V244" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="960" cy="228" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M953 228 H967 M960 221 V235" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M960 370 H1085 V228 H976" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M960 214 V170" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="960" y="162" font-size="14" fill="#111" text-anchor="middle">next layer, or LayerNorm after the last</text>
+  <text x="1146" y="376" font-size="17" fill="#1769c4" text-anchor="middle" font-weight="bold">× 12</text>
+</svg>

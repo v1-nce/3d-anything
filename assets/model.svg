@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="The whole model: a picture is read by DINOv3, looked up by every cell, passed through a 3D U-Net with a transformer in its middle, and answered as solid cells with colours">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="860" fill="#fff"/>
+  <text x="40" y="58" font-size="30" fill="#1769c4" text-anchor="start" font-weight="bold">ShapeModel</text>
+  <text x="230" y="58" font-size="17" fill="#444" text-anchor="start">one picture in, 64 × 64 × 64 coloured cells out</text>
+  <rect x="40" y="140" width="180" height="64" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="130.0" y="168" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Picture</text>
+  <text x="130.0" y="186" font-size="13" fill="#111" text-anchor="middle">256 × 256 × RGBA</text>
+  <path d="M130 204 V396" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="40" y="398" width="180" height="84" rx="10" fill="#d5d8dc" stroke="#111" stroke-width="2"/>
+  <text x="130.0" y="427" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">DINOv3 ViT-L/16</text>
+  <text x="130.0" y="445" font-size="13" fill="#111" text-anchor="middle">303M weights, frozen</text>
+  <text x="130.0" y="463" font-size="13" fill="#111" text-anchor="middle">256 patches × 1,024</text>
+  <path d="M220 440 H325 V326" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="255" y="272" width="140" height="52" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="325.0" y="294" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Linear</text>
+  <text x="325.0" y="312" font-size="13" fill="#111" text-anchor="middle">1,024 → 16</text>
+  <path d="M325 272 V206" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M220 172 H253" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="255" y="140" width="140" height="64" rx="10" fill="#ffe3a8" stroke="#111" stroke-width="2"/>
+  <text x="325.0" y="168" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Look up</text>
+  <text x="325.0" y="186" font-size="13" fill="#111" text-anchor="middle">23 numbers per cell</text>
+  <circle cx="255" cy="140" r="12" fill="#111"/>
+  <text x="255" y="145" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+  <path d="M395 172 H448" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="450" y="144" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="525.0" y="168" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block</text>
+  <text x="525.0" y="186" font-size="13" fill="#111" text-anchor="middle">64³ cells × 24</text>
+  <path d="M525 200 V252" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="450" y="254" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="525.0" y="278" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block, halve</text>
+  <text x="525.0" y="296" font-size="13" fill="#111" text-anchor="middle">32³ cells × 48</text>
+  <path d="M525 310 V362" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="450" y="364" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="525.0" y="388" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block, halve</text>
+  <text x="525.0" y="406" font-size="13" fill="#111" text-anchor="middle">16³ cells × 96</text>
+  <path d="M525 420 V472" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="450" y="474" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="525.0" y="498" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block, halve</text>
+  <text x="525.0" y="516" font-size="13" fill="#111" text-anchor="middle">8³ cells × 192</text>
+  <circle cx="450" cy="144" r="12" fill="#111"/>
+  <text x="450" y="149" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">B</text>
+  <text x="525" y="122" font-size="17" fill="#111" text-anchor="middle" font-weight="bold">Shrink</text>
+  <text x="875" y="122" font-size="17" fill="#111" text-anchor="middle" font-weight="bold">Grow back</text>
+  <path d="M600 172 H754" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <circle cx="770" cy="172" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M763 172 H777 M770 165 V179" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M784 172 H798" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="800" y="144" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="875.0" y="168" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block</text>
+  <text x="875.0" y="186" font-size="13" fill="#111" text-anchor="middle">64³ cells × 24</text>
+  <path d="M875 254 V227 H770 V188" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="885" y="232" font-size="13" fill="#444" text-anchor="start">Double the grid</text>
+  <path d="M600 282 H754" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <circle cx="770" cy="282" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M763 282 H777 M770 275 V289" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M784 282 H798" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="800" y="254" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="875.0" y="278" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block</text>
+  <text x="875.0" y="296" font-size="13" fill="#111" text-anchor="middle">32³ cells × 48</text>
+  <path d="M875 364 V337 H770 V298" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="885" y="342" font-size="13" fill="#444" text-anchor="start">Double the grid</text>
+  <path d="M600 392 H754" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <circle cx="770" cy="392" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M763 392 H777 M770 385 V399" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M784 392 H798" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="800" y="364" width="150" height="56" rx="10" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="875.0" y="388" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Conv block</text>
+  <text x="875.0" y="406" font-size="13" fill="#111" text-anchor="middle">16³ cells × 96</text>
+  <path d="M714 502 H875 V447 H770 V408" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="885" y="452" font-size="13" fill="#444" text-anchor="start">Double the grid</text>
+  <text x="677" y="162" font-size="13" fill="#444" text-anchor="middle">keep the details</text>
+  <path d="M600 502 H684" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="700" cy="502" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M693 502 H707 M700 495 V509" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M525 530 V588" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="450" y="590" width="150" height="56" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="525.0" y="614" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Linear + position</text>
+  <text x="525.0" y="632" font-size="13" fill="#111" text-anchor="middle">192 → 768</text>
+  <path d="M525 646 V698" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="517" y="678" font-size="13" fill="#444" text-anchor="end">512 blocks</text>
+  <rect x="420" y="700" width="360" height="90" rx="10" fill="#1769c4" stroke="#111" stroke-width="2"/>
+  <text x="600.0" y="732" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">Transformer, 12 layers</text>
+  <text x="600.0" y="750" font-size="13" fill="#fff" text-anchor="middle">85M weights</text>
+  <text x="600.0" y="768" font-size="13" fill="#fff" text-anchor="middle">768 tokens × 768 numbers</text>
+  <circle cx="420" cy="700" r="12" fill="#111"/>
+  <text x="420" y="705" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">C</text>
+  <path d="M700 700 V648" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="625" y="590" width="150" height="56" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="700.0" y="614" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Linear</text>
+  <text x="700.0" y="632" font-size="13" fill="#111" text-anchor="middle">768 → 192</text>
+  <path d="M700 590 V518" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="710" y="678" font-size="13" fill="#444" text-anchor="start">blocks only</text>
+  <path d="M130 482 V588" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="40" y="590" width="180" height="56" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="130.0" y="614" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Linear + position</text>
+  <text x="130.0" y="632" font-size="13" fill="#111" text-anchor="middle">1,024 → 768</text>
+  <path d="M130 646 V745 H418" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="275" y="735" font-size="13" fill="#444" text-anchor="middle">256 patches</text>
+  <path d="M950 172 H1008" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1010" y="144" width="150" height="56" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="1085.0" y="168" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">3D conv</text>
+  <text x="1085.0" y="186" font-size="13" fill="#111" text-anchor="middle">24 → 4</text>
+  <path d="M1085 200 V268" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1010" y="270" width="150" height="84" rx="10" fill="#ffe3a8" stroke="#111" stroke-width="2"/>
+  <text x="1085.0" y="299" font-size="15" fill="#111" text-anchor="middle" font-weight="bold">Answer</text>
+  <text x="1085.0" y="317" font-size="13" fill="#111" text-anchor="middle">64³ cells, each:</text>
+  <text x="1085.0" y="335" font-size="13" fill="#111" text-anchor="middle">solid? + RGB</text>
+  <rect x="860" y="640" width="26" height="18" rx="4" fill="#d5d8dc" stroke="#111" stroke-width="2"/>
+  <text x="896" y="654" font-size="14" fill="#111" text-anchor="start">ready-made, never trained</text>
+  <rect x="860" y="670" width="26" height="18" rx="4" fill="#d6efdc" stroke="#111" stroke-width="2"/>
+  <text x="896" y="684" font-size="14" fill="#111" text-anchor="start">3D U-Net</text>
+  <rect x="860" y="700" width="26" height="18" rx="4" fill="#1769c4" stroke="#111" stroke-width="2"/>
+  <text x="896" y="714" font-size="14" fill="#111" text-anchor="start">transformer</text>
+  <circle cx="873" cy="740" r="14" fill="#fff" stroke="#111" stroke-width="2"/>
+  <path d="M866 740 H880 M873 733 V747" fill="none" stroke="#111" stroke-width="2"/>
+  <text x="896" y="745" font-size="14" fill="#111" text-anchor="start">add together</text>
+  <circle cx="873" cy="776" r="12" fill="#111"/>
+  <text x="873" y="781" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+  <text x="896" y="781" font-size="14" fill="#111" text-anchor="start">zoomed in, in the next picture</text>
+  <text x="40" y="832" font-size="17" fill="#111" text-anchor="start" font-weight="bold">88M trained weights</text>
+</svg>
