@@ -8,7 +8,6 @@ The exact sizes and settings of `ShapeModel`. [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ```
 in:   images      [B, 4, 256, 256]        red, green, blue, alpha, from 0 to 255
-      placement   [B, 3]                  middle (x, y) and size of the object in the full picture
 
 out:  solid       [B, 64, 64, 64]         a score for each cell; a sigmoid turns it into a chance
       colour      [B, 3, 64, 64, 64]      red, green, blue, from 0 to 1

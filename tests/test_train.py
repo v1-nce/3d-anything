@@ -3,10 +3,11 @@ import sys
 import pytest
 import torch
 from torch import nn
+from torch.utils.data import default_collate
 
 from src.model.grid import cell_centres, placement_of, to_world
-from src.model.shape import ShapeModel, grid_distance, load_model
-from src.training.train import fixed_pictures, learning_rate, main, score, train
+from src.model.shape import ShapeModel, compare_to_dots, load_model
+from src.training.train import fixed_pictures, learning_rate, main, on_device, score, train
 from tests.test_batches import load, prepared_object
 
 
@@ -111,20 +112,52 @@ def test_a_new_run_never_replaces_a_trained_model(tmp_path, monkeypatch, capsys)
     assert (tmp_path / "best.pt").read_bytes() == b"trained"
 
 
-def test_distance_is_measured_in_the_dots_own_units():
+def ball_batch(radius):
     torch.manual_seed(0)
-    ball = torch.randn(1, 16384, 3)
-    ball = ball / ball.norm(dim=2, keepdim=True) * 0.3 + torch.tensor([0.1, -0.05, 0.0])
-    placement = placement_of(ball)
-    batch = {"placement": placement, "middle": torch.tensor([[[0.1, -0.05, 0.0]]])}
-    batch |= {"longest": torch.full((1, 1, 1), 0.6), "dots": (ball - batch["middle"]) / 0.6}
+    middle = torch.tensor([[[0.1, -0.05, 0.0]]])
+    dots = torch.randn(1, 16384, 3)
+    dots = dots / dots.norm(dim=2, keepdim=True) * radius + middle
 
-    world = to_world(cell_centres(), placement)[0] - batch["middle"][0]
-    right = (world.norm(dim=1) < 0.3).float().reshape(1, 64, 64, 64)
-    small = (world.norm(dim=1) < 0.24).float().reshape(1, 64, 64, 64)
+    placement = placement_of(dots)
+    longest = torch.full((1, 1, 1), 2 * radius)
+    batch = {"placement": placement, "middle": middle, "longest": longest}
 
-    assert grid_distance(right, batch) < 0.015
+    from_middle = (to_world(cell_centres(), placement)[0] - middle[0]).norm(dim=1)
+    batch["solid"] = (from_middle < radius).float().reshape(1, 64, 64, 64)
+    batch["dots"] = (dots - middle) / longest
+
+    return batch, from_middle
+
+
+def test_scores_are_in_the_dots_own_units():
+    batch, from_middle = ball_batch(0.3)
+    small = (from_middle < 0.24).float().reshape(1, 64, 64, 64)
+
+    right_scores = compare_to_dots(batch["solid"], batch)
+    small_scores = compare_to_dots(small, batch)
+
+    assert right_scores["distance"] < 0.015
 
     gap_all_round = 0.3 - 0.24
     longest_side = 0.6
-    assert abs(grid_distance(small, batch) - gap_all_round / longest_side) < 0.015
+    for name in ("distance", "front", "back"):
+        assert abs(small_scores[name] - gap_all_round / longest_side) < 0.015
+
+
+def test_front_and_back_are_scored_apart():
+    batch, from_middle = ball_batch(0.3)
+    depth = to_world(cell_centres(), batch["placement"])[0, :, 2]
+    front_half = ((from_middle < 0.3) & (depth > 0)).float().reshape(1, 64, 64, 64)
+
+    scores = compare_to_dots(front_half, batch)
+
+    assert scores["front"] < 0.03 < scores["back"]
+
+
+def test_the_model_never_sees_where_the_object_was(one_object):
+    data, _ = one_object
+    model = tiny_shape_model()
+    batch = on_device(default_collate([data[0]]), "cpu")
+    moved = batch | {"placement": batch["placement"] + 0.2}
+
+    assert model.loss(batch) == model.loss(moved)

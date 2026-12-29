@@ -1,29 +1,32 @@
 import numpy as np
 import torch
 import trimesh
+from scipy.spatial import cKDTree
 
 from src.mesh import surface
 
+CLOSE = 0.01
 
-def chamfer_distance(predicted, correct):
-    """Average gap between two shapes made of dots, where 0.01 is 1% of the object's length.
 
-    Every dot is matched to the nearest dot in the other shape, in both directions.
+def compare_shapes(predicted, correct, in_sight):
+    """Score a shape made of dots against the correct one, where 0.01 is 1% of its length.
+
+    "distance" is the average gap to the nearest dot, in both directions. "close" is the share of
+    the two shapes that match within 1%, known as the F-score. "front" and "back" are the gaps at
+    the correct dots that the picture shows and hides.
     """
-    pairs = zip(predicted, correct, strict=True)
-    return torch.stack([_gap(*pair) for pair in pairs])
+    extra = torch.from_numpy(cKDTree(correct).query(predicted, workers=-1)[0])
+    missing = torch.from_numpy(cKDTree(predicted).query(correct, workers=-1)[0])
 
+    right = (extra < CLOSE).double().mean()
+    found = (missing < CLOSE).double().mean()
 
-def _gap(predicted, correct):
-    with torch.no_grad(), torch.autocast(predicted.device.type, enabled=False):
-        distances = torch.cdist(predicted, correct)
-        nearest_correct = distances.argmin(dim=1)
-        nearest_predicted = distances.argmin(dim=0)
-
-    extra = (predicted - correct[nearest_correct]).norm(dim=1).mean()
-    missing = (predicted[nearest_predicted] - correct).norm(dim=1).mean()
-
-    return (extra + missing) / 2
+    return {
+        "distance": (extra.mean() + missing.mean()) / 2,
+        "close": 2 * right * found / (right + found).clamp(min=1e-9),
+        "front": missing[in_sight].mean(),
+        "back": missing[~in_sight].mean(),
+    }
 
 
 def mesh_points(chance, count):

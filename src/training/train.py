@@ -15,7 +15,7 @@ PEAK_RATE = 1e-4
 WARM_UP_SHARE = 0.05
 WEIGHT_DECAY = 0.05
 LONGEST_GRADIENT = 1.0
-CHECKS = 20
+CHECKS = 10
 CHECK_OBJECTS = 200
 
 
@@ -64,17 +64,18 @@ def half_precision(device):
 def score(model, pictures, batch, workers, device):
     model.eval()
 
-    totals = {}
+    results = {}
     for items in DataLoader(pictures, batch_size=batch, num_workers=workers):
         items = on_device(items, device)
         with half_precision(device):
-            results = model.score(items)
+            scores = model.score(items)
 
-        for name, values in results.items():
-            totals[name] = totals.get(name, 0) + values.sum().item()
+        for name, values in scores.items():
+            results.setdefault(name, []).append(values)
 
     model.train()
-    return {name: total / len(pictures) for name, total in totals.items()}
+
+    return {name: torch.cat(values).nanmean().item() for name, values in results.items()}
 
 
 def save(path, checkpoint):

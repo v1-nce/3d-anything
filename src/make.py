@@ -9,7 +9,6 @@ from scipy import ndimage
 
 from src.data.cap3d import EMPTY_ALPHA, crop
 from src.mesh import fit_outline, make_mesh, save_glb
-from src.model.grid import usual_placement
 from src.model.shape import load_model
 
 WEIGHTS = "models/v1/best.pt"
@@ -77,7 +76,7 @@ def cut_out(photo):
 @torch.inference_mode()
 def make_object(picture, glb_path, model, device="cpu"):
     images = torch.from_numpy(np.array(picture)).permute(2, 0, 1)[None].to(device)
-    logits, colour = model(images, usual_placement(device))
+    logits, colour = model(images)
 
     chance = fit_outline(logits[0].sigmoid().cpu().numpy(), picture)
     mesh = make_mesh(chance, colour[0].cpu().numpy(), picture)

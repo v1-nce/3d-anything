@@ -1,24 +1,33 @@
 import pytest
 import torch
 
-from src.training.score import chamfer_distance, colour_error, mesh_points, overlap
-
-SHAPE = torch.rand(2, 100, 3)
+from src.training.score import colour_error, compare_shapes, mesh_points, overlap
 
 
-def test_perfect_copy_scores_zero():
-    shuffled = SHAPE[:, torch.randperm(100)]
-    assert chamfer_distance(shuffled, SHAPE).max() < 1e-6
+def test_perfect_copy_has_no_gaps():
+    shape = torch.rand(100, 3)
+    shuffled = shape[torch.randperm(100)]
+    front = shape[:, 2] > 0.5
+
+    scores = compare_shapes(shuffled, shape, front)
+
+    assert scores["close"] == 1
+    assert scores["distance"] == scores["front"] == scores["back"] == 0
 
 
-def test_known_distance():
-    predicted = torch.tensor([[[0.0, 0, 0]]])
-    correct = torch.tensor([[[3.0, 4, 0], [0, 0, 1]]])
+def test_known_gaps():
+    predicted = torch.tensor([[0.0, 0, 0]])
+    correct = torch.tensor([[3.0, 4, 0], [0, 0, 1]])
+    in_sight = torch.tensor([True, False])
+
+    scores = compare_shapes(predicted, correct, in_sight)
 
     extra = 1
     missing = (5 + 1) / 2
-
-    assert chamfer_distance(predicted, correct).item() == (extra + missing) / 2
+    assert scores["distance"] == (extra + missing) / 2
+    assert scores["front"] == 5
+    assert scores["back"] == 1
+    assert scores["close"] == 0
 
 
 def ball(cells=64):

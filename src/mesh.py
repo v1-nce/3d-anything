@@ -115,7 +115,7 @@ def cell_colours(places, chance, colour):
 def add_photo(colours, mesh, chance, picture):
     """Use the photo's colours where the camera sees the surface, fading as it turns away."""
     vertices = np.asarray(mesh.vertices, np.float32)
-    towards = towards_camera(vertices)
+    towards = towards_camera(vertices, usual_placement())
 
     facing = (mesh.vertex_normals * towards).sum(1).clip(0, 1)
     weight = facing * is_visible(vertices, towards, chance)
@@ -133,8 +133,8 @@ def add_photo(colours, mesh, chance, picture):
     return colours * own_weight[:, None] + seen * weight[:, None]
 
 
-def towards_camera(vertices):
-    camera = to_grid(torch.tensor([0.0, 0.0, CAMERA_DISTANCE]), usual_placement())[0, 0].numpy()
+def towards_camera(vertices, placement):
+    camera = to_grid(torch.tensor([0.0, 0.0, CAMERA_DISTANCE]), placement)[0, 0].numpy()
 
     towards = camera - vertices
     towards /= np.linalg.norm(towards, axis=1, keepdims=True)

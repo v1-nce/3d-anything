@@ -10,10 +10,9 @@ from src.make import cut_out, make_object, read_photo
 CAMERA_ON_ITS_SIDE = 6
 
 
-def model_of_a_ball(images, placement):
+def model_of_a_ball(images):
     assert images.shape == (1, 4, 256, 256)
     assert images.dtype == torch.uint8
-    assert placement.shape == (1, 3)
 
     line = (torch.arange(64) + 0.5) / 64 - 0.5
     x, y, z = torch.meshgrid(line, line, line, indexing="ij")

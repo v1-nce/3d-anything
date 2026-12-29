@@ -31,3 +31,5 @@ This is a log of the decisions and steps I have taken to build 3D Anything.
 ## 2026-12-29
 
 - **Code style:** names explain the code instead of comments, with one step per line and a blank line between steps. Ruff now also fails functions that are too complex.
+- **No hints from the answer:** the model no longer gets the size and position of the object, because a real photo does not come with them. On 38 validation pictures, leaving them out raised the error of version 1 from 3.5% to 4.3%, so its earlier scores were too good.
+- **Scores:** also show the share of the surface within 1%, and the front and back apart. One average hid how wrong the shapes were.
